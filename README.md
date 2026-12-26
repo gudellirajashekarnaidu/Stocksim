@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 📈 StockSim — Python FastAPI & React Virtual Trading Platform
 
 A modern virtual stock trading and financial market simulation platform powered by **Python FastAPI** and **React 18 + Vite**, enabling users to practice realistic Wall-Street-grade trading with $100,000 in virtual cash.
@@ -115,3 +116,7 @@ npm run dev
 ## 🌐 API Documentation
 
 Interactive Swagger / OpenAPI docs are available at **http://localhost:5000/docs** when the server is running.
+=======
+# Stocksim
+StockSim is a MERN Stack-based Stock Market Simulator that allows users to explore stock prices, track real-time market movements, view historical price trends, and practice stock trading in a simulated environment without risking real money.
+>>>>>>> 540f6bcb8cfd68d7903ba93210cbd84ce71c32b4
