@@ -1,142 +1,123 @@
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import { CurrencyContext } from '../context/CurrencyContext';
 import api from '../api/axiosClient';
+import IndicesBar from '../components/IndicesBar';
 import LoadingSpinner from '../components/LoadingSpinner';
+import Toast from '../components/Toast';
 
 const Dashboard = () => {
-  const { user } = useContext(AuthContext);
-  const [portfolio, setPortfolio] = useState(null);
+  const { user, updateBalanceLocally } = useContext(AuthContext);
+  const { formatMoney, formatNative } = useContext(CurrencyContext);
+  const [netWorth, setNetWorth] = useState(null);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [advancing, setAdvancing] = useState(false);
+  const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [portfolioRes, historyRes] = await Promise.all([
-          api.get('/trade/portfolio'),
-          api.get('/trade/history')
-        ]);
-        setPortfolio(portfolioRes.data);
-        setHistory(historyRes.data.slice(0, 6));
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+  const loadData = async () => {
+    const [nwRes, historyRes] = await Promise.allSettled([
+      api.get('/trade/net-worth'),
+      api.get('/trade/history'),
+    ]);
+    if (nwRes.status === 'fulfilled') setNetWorth(nwRes.value.data);
+    if (historyRes.status === 'fulfilled') setHistory((historyRes.value.data || []).slice(0, 6));
+    setLoading(false);
+  };
+
+  useEffect(() => { loadData(); }, []);
+
+  const handleAdvanceMonth = async () => {
+    setAdvancing(true);
+    try {
+      const { data } = await api.post('/simulation/advance-month');
+      updateBalanceLocally(data.balance);
+      setToast({ message: data.message, type: 'success' });
+      loadData();
+    } catch {
+      setToast({ message: 'Failed to simulate month', type: 'error' });
+    }
+    setAdvancing(false);
+  };
 
   if (loading) return <LoadingSpinner text="Loading dashboard..." />;
 
-  const totalValue = (portfolio?.currentValue || 0) + (user?.virtualBalance || 0);
-  const plClass = (portfolio?.totalProfitLoss || 0) >= 0 ? 'text-gain' : 'text-loss';
-  const plSign = (portfolio?.totalProfitLoss || 0) >= 0 ? '+' : '';
-
   return (
-    <div className="page-wrapper">
+    <div className="page-wrapper" style={{ paddingTop: '20px' }}>
       <div className="container">
-        <div className="page-header">
-          <h1 className="page-title">
-            Welcome back, <span>{user?.name?.split(' ')[0]}</span> 👋
-          </h1>
-          <p className="page-subtitle">Here's your portfolio summary for today</p>
+        <IndicesBar symbols={['NIFTY50', 'SENSEX', 'BANKNIFTY', 'SPX']} />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+          <div>
+            <h1 className="page-title" style={{ marginBottom: '2px' }}>Welcome back, <span>{user?.name?.split(' ')[0]}</span></h1>
+            <p className="page-subtitle">Your unified multi-asset command center</p>
+          </div>
+          <button className="btn btn-success btn-sm" onClick={handleAdvanceMonth} disabled={advancing}>
+            {advancing ? 'Simulating...' : '⏩ Advance +1 Month'}
+          </button>
         </div>
 
-        {/* Stats Grid */}
-        <div className="dashboard-grid mb-8">
-          <div className="stat-card" style={{ '--accent-gradient': 'var(--gradient-blue)' }}>
-            <div className="stat-label">💵 Cash Balance</div>
-            <div className="stat-value text-cyan">
-              ${user?.virtualBalance?.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <div className="stat-sub">Available to trade</div>
-          </div>
-
-          <div className="stat-card" style={{ '--accent-gradient': 'var(--gradient-purple)' }}>
-            <div className="stat-label">📊 Holdings Value</div>
-            <div className="stat-value">
-              ${(portfolio?.currentValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <div className="stat-sub">{portfolio?.holdings?.length || 0} positions open</div>
-          </div>
-
-          <div className="stat-card" style={{ '--accent-gradient': portfolio?.totalProfitLoss >= 0 ? 'var(--gradient-green)' : 'var(--gradient-red)' }}>
-            <div className="stat-label">📈 Total P&L</div>
-            <div className={`stat-value ${plClass}`}>
-              {plSign}${Math.abs(portfolio?.totalProfitLoss || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </div>
-            <div className="stat-sub">
-              {plSign}{portfolio?.profitLossPercentage || '0.00'}% overall return
+        <div className="dashboard-grid mb-6">
+          <div className="gw-summary-card" style={{ marginBottom: 0 }}>
+            <div className="text-gw-muted" style={{ fontSize: '0.74rem', fontWeight: 700 }}>CASH WALLET</div>
+            <div style={{ fontFamily: 'Outfit,sans-serif', fontSize: '1.7rem', fontWeight: 800, color: '#38bdf8' }}>
+              {formatMoney(user?.virtualBalance || 0, 'USD', { mask: true })}
             </div>
           </div>
-
-          <div className="stat-card" style={{ '--accent-gradient': 'var(--gradient-green)' }}>
-            <div className="stat-label">🏦 Total Portfolio</div>
-            <div className="stat-value">
-              ${totalValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          <div className="gw-summary-card" style={{ marginBottom: 0 }}>
+            <div className="text-gw-muted" style={{ fontSize: '0.74rem', fontWeight: 700 }}>STOCKS &amp; MTF</div>
+            <div style={{ fontFamily: 'Outfit,sans-serif', fontSize: '1.7rem', fontWeight: 800 }}>
+              {formatMoney((netWorth?.stocksUsd || 0) + (netWorth?.mtfPositionsUsd || 0), 'USD', { mask: true })}
             </div>
-            <div className="stat-sub">Cash + Holdings</div>
+          </div>
+          <div className="gw-summary-card" style={{ marginBottom: 0 }}>
+            <div className="text-gw-muted" style={{ fontSize: '0.74rem', fontWeight: 700 }}>MUTUAL FUNDS &amp; BONDS</div>
+            <div style={{ fontFamily: 'Outfit,sans-serif', fontSize: '1.7rem', fontWeight: 800 }}>
+              {formatMoney((netWorth?.mutualFundsUsd || 0) + (netWorth?.bondsUsd || 0), 'USD', { mask: true })}
+            </div>
+          </div>
+          <div className="gw-summary-card" style={{ marginBottom: 0 }}>
+            <div className="text-gw-muted" style={{ fontSize: '0.74rem', fontWeight: 700 }}>TRUE NET WORTH</div>
+            <div style={{ fontFamily: 'Outfit,sans-serif', fontSize: '1.7rem', fontWeight: 800, color: '#00d09c' }}>
+              {formatMoney(netWorth?.netWorthUsd || 0, 'USD', { mask: true })}
+            </div>
           </div>
         </div>
 
-        {/* Quick Actions */}
-        <div className="flex gap-3 flex-wrap mb-8">
-          <Link to="/market" className="btn btn-primary">📈 Browse Market</Link>
-          <Link to="/portfolio" className="btn btn-outline">📂 View Portfolio</Link>
+        <div className="tools-row">
+          <Link to="/market" className="tool-tile"><div className="tool-icon">📈</div><span className="tool-label">Stocks &amp; MTF</span></Link>
+          <Link to="/fno" className="tool-tile"><div className="tool-icon">⚡</div><span className="tool-label">F&amp;O Chain</span></Link>
+          <Link to="/mutual-funds" className="tool-tile"><div className="tool-icon">◔</div><span className="tool-label">Mutual Funds</span></Link>
+          <Link to="/bonds" className="tool-tile"><div className="tool-icon">📜</div><span className="tool-label">Bonds</span></Link>
+          <Link to="/ipos" className="tool-tile"><div className="tool-icon">📢</div><span className="tool-label">IPOs</span></Link>
+          <Link to="/loans" className="tool-tile"><div className="tool-icon">🏦</div><span className="tool-label">Loans</span></Link>
         </div>
 
-        {/* Recent Transactions */}
-        <div className="section-header">
-          <h2 className="section-title">Recent Transactions</h2>
-          <Link to="/portfolio" className="btn btn-outline btn-sm">View All</Link>
+        <div className="gw-section-header">
+          <h2 className="gw-section-title">Recent Trades</h2>
+          <Link to="/portfolio" className="gw-link-btn">View Full Balance Sheet ›</Link>
         </div>
 
         {history.length === 0 ? (
-          <div className="card empty-state">
-            <div className="empty-state-icon">📋</div>
-            <p>No transactions yet. <Link to="/market" style={{ color: 'var(--accent-blue)' }}>Start trading!</Link></p>
+          <div className="gw-summary-card" style={{ textAlign: 'center', color: 'var(--text-secondary)' }}>
+            No trades yet. <Link to="/market" style={{ color: 'var(--gw-green)' }}>Start trading →</Link>
           </div>
         ) : (
-          <div className="table-wrapper">
-            <table>
-              <thead>
-                <tr>
-                  <th>Date & Time</th>
-                  <th>Symbol</th>
-                  <th>Company</th>
-                  <th>Type</th>
-                  <th>Qty</th>
-                  <th>Price</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {history.map(t => (
-                  <tr key={t._id}>
-                    <td className="text-xs text-muted-custom">
-                      {new Date(t.createdAt).toLocaleString()}
-                    </td>
-                    <td>
-                      <span className="stock-symbol">{t.stockId?.symbol || '—'}</span>
-                    </td>
-                    <td className="td-primary">{t.stockId?.companyName || '—'}</td>
-                    <td>
-                      <span className={`badge ${t.transactionType === 'BUY' ? 'badge-gain' : 'badge-loss'}`}>
-                        {t.transactionType === 'BUY' ? '▲' : '▼'} {t.transactionType}
-                      </span>
-                    </td>
-                    <td>{t.quantity}</td>
-                    <td>${t.pricePerShare?.toFixed(2)}</td>
-                    <td className="td-primary">${t.totalAmount?.toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="gw-list-box">
+            {history.map(t => (
+              <div key={t._id} className="gw-list-row" style={{ cursor: 'default' }}>
+                <div>
+                  <div style={{ fontWeight: 700 }}>{t.stockId?.symbol || '—'} · <span style={{ color: t.transactionType === 'BUY' ? 'var(--gw-green)' : 'var(--gw-red)' }}>{t.transactionType}</span></div>
+                  <div className="text-gw-muted" style={{ fontSize: '0.76rem' }}>{t.orderStyle} · {t.quantity} shares @ {formatNative(t.pricePerShare, t.currency || 'USD')}</div>
+                </div>
+                <strong style={{ fontSize: '0.9rem' }}>{formatNative(t.totalAmount, t.currency || 'USD')}</strong>
+              </div>
+            ))}
           </div>
         )}
       </div>
+      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
   );
 };

@@ -68,7 +68,7 @@ body {
 
 .container {
   width: 100%;
-  max-width: 1280px;
+  max-width: 1320px;
   margin: 0 auto;
   padding: 0 24px;
 }
@@ -1141,4 +1141,469 @@ tbody td {
 /* ===== MARKET MOVERS CARD ===== */
 @media (max-width: 640px) {
   .movers-grid { grid-template-columns: 1fr !important; }
+}
+
+/* =====================================================================
+   GROWW-INSPIRED SUPER-APP THEME ENHANCEMENTS
+   ===================================================================== */
+:root {
+  --gw-bg: #0b0d10;
+  --gw-surface: #13171d;
+  --gw-surface-2: #191e26;
+  --gw-surface-hover: #202630;
+  --gw-border: rgba(255, 255, 255, 0.08);
+  --gw-border-strong: rgba(255, 255, 255, 0.16);
+  --gw-green: #00d09c;
+  --gw-green-soft: rgba(0, 208, 156, 0.12);
+  --gw-red: #eb5b3c;
+  --gw-red-soft: rgba(235, 91, 60, 0.12);
+  --gw-blue: #5367ff;
+  --gw-blue-soft: rgba(83, 103, 255, 0.14);
+}
+
+/* Sub-tab navigation bar (Explore / Holdings / Positions / Orders) */
+.hub-tabs {
+  display: flex;
+  gap: 28px;
+  border-bottom: 1px solid var(--gw-border);
+  margin-bottom: 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hub-tabs::-webkit-scrollbar { display: none; }
+
+.hub-tab {
+  background: transparent;
+  border: none;
+  border-bottom: 2.5px solid transparent;
+  padding: 12px 4px;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.hub-tab:hover { color: var(--text-primary); }
+.hub-tab.active {
+  color: #fff;
+  border-bottom-color: #fff;
+}
+
+/* Live Index Pills Bar */
+.indices-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.indices-bar.compact {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 10px;
+  scrollbar-width: none;
+}
+.index-pill-card {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 210px;
+}
+.index-pill-card:hover {
+  border-color: var(--gw-green);
+  transform: translateY(-1px);
+  background: var(--gw-surface-2);
+}
+.index-pill-name {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+.index-pill-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.index-pill-price {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+}
+.index-pill-chg {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.index-pill-chg.gain { color: var(--gw-green); }
+.index-pill-chg.loss { color: var(--gw-red); }
+
+/* Groww Section Heading */
+.gw-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 0 14px;
+}
+.gw-section-title {
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.gw-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--gw-green);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.gw-link-btn:hover { text-decoration: underline; }
+
+/* Products & Tools Icon Tiles */
+.tools-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.tool-tile {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 14px;
+  padding: 16px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--text-primary);
+  transition: all 0.2s ease;
+  position: relative;
+}
+.tool-tile:hover {
+  background: var(--gw-surface-2);
+  border-color: var(--gw-green);
+  transform: translateY(-2px);
+}
+.tool-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0, 208, 156, 0.16), rgba(6, 182, 212, 0.12));
+  border: 1px solid rgba(0, 208, 156, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+.tool-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+.tool-badge {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: #fff;
+  color: #0b0d10;
+  font-size: 0.68rem;
+  font-weight: 800;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Recently Viewed Strip */
+.recent-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: none;
+}
+.recent-chip {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-width: 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.recent-chip:hover { border-color: var(--gw-green); background: var(--gw-surface-2); }
+.gw-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.78rem;
+  color: #fff;
+  flex-shrink: 0;
+}
+
+/* Filter Chips */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 0;
+  scrollbar-width: none;
+  align-items: center;
+}
+.filter-chip {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  color: var(--text-secondary);
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.filter-chip:hover { color: #fff; border-color: var(--gw-border-strong); }
+.filter-chip.active {
+  background: rgba(0, 208, 156, 0.14);
+  border-color: var(--gw-green);
+  color: var(--gw-green);
+}
+
+/* Groww Cards Grid */
+.gw-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+.gw-card {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 14px;
+  padding: 16px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.gw-card:hover {
+  background: var(--gw-surface-2);
+  border-color: var(--gw-border-strong);
+  transform: translateY(-2px);
+}
+.gw-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--gw-surface);
+  border-bottom: 1px solid var(--gw-border);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.gw-list-row:first-child { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+.gw-list-row:last-child { border-bottom-left-radius: 14px; border-bottom-right-radius: 14px; border-bottom: none; }
+.gw-list-row:hover { background: var(--gw-surface-2); }
+.gw-list-box {
+  border: 1px solid var(--gw-border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--gw-surface);
+}
+
+/* Option Chain Table */
+.oc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+.oc-table th {
+  background: var(--gw-surface-2);
+  color: var(--text-secondary);
+  padding: 10px 6px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--gw-border);
+  position: sticky;
+  top: 0;
+}
+.oc-table td {
+  padding: 8px 6px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.oc-table tr.atm-row td {
+  background: rgba(83, 103, 255, 0.12);
+}
+.oc-strike-cell {
+  background: var(--gw-surface-2);
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+  border-left: 1px solid var(--gw-border);
+  border-right: 1px solid var(--gw-border);
+}
+.oc-buy-btn {
+  background: var(--gw-green-soft);
+  color: var(--gw-green);
+  border: 1px solid rgba(0, 208, 156, 0.35);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.oc-buy-btn:hover { background: var(--gw-green); color: #05130f; }
+.oc-sell-btn {
+  background: var(--gw-red-soft);
+  color: var(--gw-red);
+  border: 1px solid rgba(235, 91, 60, 0.35);
+  border-radius: 5px;
+  padding: 3px 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.oc-sell-btn:hover { background: var(--gw-red); color: #fff; }
+
+/* Bottom Hub Quick Navigation Bar (Mobile / Tablet) */
+.bottom-hub-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 62px;
+  background: rgba(11, 13, 16, 0.96);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--gw-border);
+  display: none;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 999;
+}
+.bottom-hub-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none;
+  padding: 6px 14px;
+}
+.bottom-hub-item.active { color: var(--gw-blue); }
+
+/* Notification Bell Dropdown */
+.notif-wrapper { position: relative; }
+.notif-btn {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 10px;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.notif-btn:hover { border-color: var(--gw-green); }
+.notif-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  background: var(--gw-red);
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notif-dropdown {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  width: 320px;
+  max-height: 380px;
+  overflow-y: auto;
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border-strong);
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  z-index: 1200;
+  padding: 12px;
+}
+
+/* Holdings Summary Card (Groww Dashboard style) */
+.gw-summary-card {
+  background: var(--gw-surface);
+  border: 1px solid var(--gw-border);
+  border-radius: 16px;
+  padding: 22px;
+  margin-bottom: 20px;
+}
+.gw-due-badge {
+  min-width: 52px;
+  background: var(--gw-surface-2);
+  border: 1px solid var(--gw-border);
+  border-radius: 10px;
+  padding: 6px 8px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.gw-due-day { font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; color: #fff; line-height: 1.1; }
+.gw-due-month { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; }
+
+.gw-holiday-note {
+  margin-top: 8px;
+  background: var(--gw-surface-2);
+  border: 1px solid var(--gw-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+/* Utility text helpers */
+.text-gw-green { color: var(--gw-green); }
+.text-gw-red { color: var(--gw-red); }
+.text-gw-muted { color: var(--text-secondary); }
+
+@media (max-width: 900px) {
+  .navbar-links { display: none; }
+  .bottom-hub-nav { display: flex; }
+  .page-wrapper { padding-bottom: 90px; }
 }

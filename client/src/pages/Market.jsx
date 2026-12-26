@@ -13,6 +13,7 @@ const Market = () => {
 
   const [stocks, setStocks] = useState([]);
   const [movers, setMovers] = useState({ gainers: [], losers: [] });
+  const [sectors, setSectors] = useState([]);
   const [search, setSearch] = useState('');
   const [sort, setSort] = useState('');
   const [sector, setSector] = useState('');
@@ -30,13 +31,15 @@ const Market = () => {
       if (sort) params.append('sort', sort);
       if (sector) params.append('sector', sector);
 
-      const [stocksRes, moversRes] = await Promise.all([
+      const [stocksRes, moversRes, sectorsRes] = await Promise.all([
         api.get(`/stocks?${params}`),
-        api.get('/market/movers')
+        api.get('/market/movers'),
+        api.get('/market/sectors')
       ]);
       setStocks(stocksRes.data.stocks || []);
       setTotal(stocksRes.data.total || 0);
       setMovers(moversRes.data);
+      setSectors(sectorsRes.data || []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -83,15 +86,15 @@ const Market = () => {
         {/* News Events Banner */}
         {newsEvents.length > 0 && (
           <div style={{
-            background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)',
+            background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.25)',
             borderRadius: '10px', padding: '10px 16px', marginBottom: '20px',
             display: 'flex', alignItems: 'center', gap: '10px', animation: 'slideUp 0.3s ease'
           }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#f59e0b', minWidth: '80px' }}>📰 BREAKING</span>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            <span style={{ fontSize: '0.8rem', fontWeight: '800', color: '#f59e0b', minWidth: '90px' }}>📰 BREAKING</span>
+            <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
               <strong style={{ color: '#f59e0b' }}>{newsEvents[0].symbol}</strong>: {newsEvents[0].headline}
-              <span style={{ color: newsEvents[0].impact >= 0 ? 'var(--accent-green)' : 'var(--accent-red)', marginLeft: '8px', fontWeight: '700' }}>
-                {newsEvents[0].impact >= 0 ? '▲' : '▼'} {Math.abs(newsEvents[0].impact * 100).toFixed(0)}%
+              <span style={{ color: newsEvents[0].impact >= 0 ? 'var(--accent-green)' : 'var(--accent-red)', marginLeft: '8px', fontWeight: '800' }}>
+                {newsEvents[0].impact >= 0 ? '▲ +' : '▼ '}{Math.abs(newsEvents[0].impact * 100).toFixed(1)}%
               </span>
             </span>
           </div>
@@ -103,16 +106,49 @@ const Market = () => {
             <h1 className="page-title" style={{ marginBottom: 0 }}>Stock <span>Market</span></h1>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.78rem', fontWeight: '600', padding: '4px 10px', borderRadius: '20px', border: `1px solid ${connected ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`, color: connected ? 'var(--accent-green)' : 'var(--accent-red)', background: connected ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)' }}>
               <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: connected ? 'var(--accent-green)' : 'var(--accent-red)', animation: connected ? 'pulse-dot 2s infinite' : 'none' }} />
-              {connected ? 'LIVE PRICES' : 'CONNECTING...'}
+              {connected ? 'LIVE MARKET SIMULATION · FASTAPI' : 'CONNECTING...'}
             </div>
           </div>
-          <p className="page-subtitle">{total} stocks · Prices update every 10 seconds via WebSocket</p>
+          <p className="page-subtitle">{total} listed assets · Dynamic Geometric Brownian Motion price engine</p>
         </div>
+
+        {/* Sector Performance Heatmap */}
+        {sectors.length > 0 && (
+          <div style={{ marginBottom: '24px' }}>
+            <div style={{ fontSize: '0.82rem', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
+              📊 Sector Performance Heatmap
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '10px' }}>
+              {sectors.map(sec => {
+                const isGain = sec.averageChange >= 0;
+                return (
+                  <div
+                    key={sec.sector}
+                    onClick={() => setSector(sector === sec.sector ? '' : sec.sector)}
+                    style={{
+                      background: sector === sec.sector ? 'rgba(59,130,246,0.18)' : 'rgba(10,22,40,0.6)',
+                      border: `1px solid ${sector === sec.sector ? 'var(--accent-blue)' : (isGain ? 'rgba(16,185,129,0.2)' : 'rgba(239,68,68,0.2)')}`,
+                      borderRadius: '8px', padding: '10px 12px', cursor: 'pointer', transition: 'all 0.2s'
+                    }}
+                  >
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '4px' }}>{sec.sector}</div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontSize: '0.95rem', fontWeight: '800', color: isGain ? 'var(--accent-green)' : 'var(--accent-red)' }}>
+                        {isGain ? '▲ +' : '▼ '}{sec.averageChange?.toFixed(2)}%
+                      </span>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{sec.stockCount} stocks</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Market Movers */}
         {(movers.gainers.length > 0 || movers.losers.length > 0) && (
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
-            {[['🚀 Top Gainers', movers.gainers, true], ['📉 Top Losers', movers.losers, false]].map(([title, list, isGain]) => (
+            {[['🚀 Top Market Gainers', movers.gainers, true], ['📉 Top Market Decliners', movers.losers, false]].map(([title, list, isGain]) => (
               <div key={title} style={{ background: 'var(--gradient-card)', border: `1px solid ${isGain ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)'}`, borderRadius: '12px', padding: '16px' }}>
                 <div style={{ fontSize: '0.82rem', fontWeight: '700', color: isGain ? 'var(--accent-green)' : 'var(--accent-red)', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{title}</div>
                 {list.slice(0, 3).map(s => {
@@ -128,7 +164,7 @@ const Market = () => {
                       <div style={{ textAlign: 'right' }}>
                         <div style={{ fontFamily: 'Outfit,sans-serif', fontWeight: '700', fontSize: '0.9rem', color: 'var(--text-primary)' }}>${price?.toFixed(2)}</div>
                         <div style={{ fontSize: '0.75rem', fontWeight: '700', color: isGain ? 'var(--accent-green)' : 'var(--accent-red)' }}>
-                          {isGain ? '▲' : '▼'}{Math.abs(pct).toFixed(2)}%
+                          {isGain ? '▲ +' : '▼ '}{Math.abs(pct).toFixed(2)}%
                         </div>
                       </div>
                     </Link>
@@ -156,7 +192,7 @@ const Market = () => {
         </div>
 
         {loading ? (
-          <LoadingSpinner text="Fetching market data..." />
+          <LoadingSpinner text="Fetching market data from Python API..." />
         ) : liveStocks.length === 0 ? (
           <div className="card empty-state"><div className="empty-state-icon">🔍</div><p>No stocks found.</p></div>
         ) : (

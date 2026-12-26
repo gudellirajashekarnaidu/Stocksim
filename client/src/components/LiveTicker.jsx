@@ -1,26 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useContext } from 'react';
 import useLivePrices from '../hooks/useLivePrices';
+import { CurrencyContext } from '../context/CurrencyContext';
 import api from '../api/axiosClient';
 
 const LiveTicker = () => {
   const [stocks, setStocks] = useState([]);
   const { prices, connected } = useLivePrices();
+  const { formatNative } = useContext(CurrencyContext);
   const tickerRef = useRef(null);
 
   useEffect(() => {
-    api.get('/stocks?limit=20').then(res => setStocks(res.data.stocks || [])).catch(() => {});
+    api.get('/stocks?limit=24').then(res => setStocks(res.data.stocks || [])).catch(() => {});
   }, []);
 
-  // Merge live prices into stock list
   const liveStocks = stocks.map(s => {
     const live = prices[s._id];
     if (live) {
-      return { ...s, currentPrice: live.currentPrice, priceChange: live.priceChange, percentageChange: live.percentageChange };
+      return {
+        ...s,
+        currentPrice: live.currentPrice,
+        priceChange: live.priceChange,
+        percentageChange: live.percentageChange,
+        currency: s.currency || live.currency || 'USD',
+      };
     }
     return s;
   });
 
-  const items = [...liveStocks, ...liveStocks]; // duplicate for seamless loop
+  const items = [...liveStocks, ...liveStocks];
 
   return (
     <div className="live-ticker-bar">
@@ -37,7 +44,7 @@ const LiveTicker = () => {
             return (
               <span key={`${s._id}-${i}`} className="ticker-item">
                 <span className="ticker-symbol">{s.symbol}</span>
-                <span className="ticker-price">${s.currentPrice?.toFixed(2)}</span>
+                <span className="ticker-price">{formatNative(s.currentPrice, s.currency || 'USD')}</span>
                 <span className={`ticker-change ${isGain ? 'gain' : 'loss'}`}>
                   {isGain ? '▲' : '▼'}{Math.abs(pct).toFixed(2)}%
                 </span>
